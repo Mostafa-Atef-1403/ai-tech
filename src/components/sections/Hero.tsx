@@ -1,28 +1,72 @@
-'use client'
+"use client";
 
-import { useEffect, useRef } from 'react'
-import { ArrowRight, ChevronDown } from 'lucide-react'
-import { useI18n } from '@/lib/i18n/context'
+import { useState } from "react";
+import Image from "next/image";
+import { ArrowRight } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
 
-export default function Hero() {
-  const { t, isRTL } = useI18n()
-  const headingRef = useRef<HTMLHeadingElement>(null)
+// Put the hero photo at public/images/hero.jpg (about 1600px wide, under 300KB).
+// Until that file exists, the line-art tower below is shown instead.
+const HERO_IMAGE = "/images/hero.jpg";
 
-  useEffect(() => {
-    const el = headingRef.current
-    if (!el) return
-    el.style.opacity = '0'
-    el.style.transform = 'translateY(40px)'
-    setTimeout(() => {
-      el.style.transition = 'opacity 1s ease, transform 1s ease'
-      el.style.opacity = '1'
-      el.style.transform = 'translateY(0)'
-    }, 200)
-  }, [])
+const rise = (delay: number) => ({ animationDelay: `${delay}s` });
+
+// Line-art lattice tower, drawn from a few levels so the bracing stays consistent.
+function TowerArt() {
+  const levels = [24, 80, 136, 192, 248, 292];
+  const half = (y: number) => (62 * (y - 24)) / 268;
+  const lines: { x1: number; y1: number; x2: number; y2: number }[] = [
+    { x1: 100, y1: 24, x2: 38, y2: 292 },
+    { x1: 100, y1: 24, x2: 162, y2: 292 },
+    { x1: 100, y1: 4, x2: 100, y2: 24 },
+    { x1: 92, y1: 10, x2: 108, y2: 10 },
+  ];
+  levels.forEach((y, i) => {
+    if (i > 0) {
+      lines.push({ x1: 100 - half(y), y1: y, x2: 100 + half(y), y2: y });
+    }
+    const next = levels[i + 1];
+    if (next !== undefined) {
+      lines.push({ x1: 100 - half(y), y1: y, x2: 100 + half(next), y2: next });
+      lines.push({ x1: 100 + half(y), y1: y, x2: 100 - half(next), y2: next });
+    }
+  });
 
   return (
-    <section className="relative min-h-screen flex flex-col justify-center overflow-hidden noise-overlay">
-      {/* Background grid pattern */}
+    <div
+      className="absolute inset-0 flex items-center justify-center p-10 text-gold/60"
+      style={{
+        backgroundImage: `
+          linear-gradient(rgba(201,168,76,0.07) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(201,168,76,0.07) 1px, transparent 1px)
+        `,
+        backgroundSize: "32px 32px",
+      }}
+    >
+      <svg
+        viewBox="0 0 200 300"
+        className="h-full w-full"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="square"
+        aria-hidden="true"
+      >
+        {lines.map((l, i) => (
+          <line key={i} {...l} />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+export default function Hero() {
+  const { t, isRTL } = useI18n();
+  const [imageFailed, setImageFailed] = useState(false);
+
+  return (
+    <section id="home" className="relative overflow-hidden noise-overlay">
+      {/* Background grid */}
       <div
         className="absolute inset-0 opacity-[0.04]"
         style={{
@@ -30,108 +74,132 @@ export default function Hero() {
             linear-gradient(var(--gold) 1px, transparent 1px),
             linear-gradient(90deg, var(--gold) 1px, transparent 1px)
           `,
-          backgroundSize: '60px 60px',
+          backgroundSize: "60px 60px",
         }}
       />
 
-      {/* Diagonal accent */}
-      <div
-        className="absolute top-0 right-0 w-1/2 h-full opacity-5"
-        style={{
-          background: 'linear-gradient(135deg, transparent 40%, var(--gold) 100%)',
-        }}
-      />
+      <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-7xl items-center gap-16 px-6 pb-20 pt-32 lg:grid-cols-12 lg:gap-10">
+        {/* Text column */}
+        <div className="lg:col-span-7">
+          <div
+            className="hero-rise flex items-center gap-3"
+            style={rise(0.05)}
+          >
+            <div className="h-px w-12 bg-gold" />
+            <span className="text-xs uppercase tracking-[0.25em] text-gold rtl:tracking-normal">
+              {t.hero.tagline}
+            </span>
+          </div>
 
-      {/* Vertical gold line left */}
-      <div className="absolute left-6 top-1/4 bottom-1/4 w-px bg-gold/20" />
+          <h1
+            className={`hero-rise mb-7 mt-7 ${isRTL ? "" : "uppercase"}`}
+            style={{
+              ...rise(0.15),
+              fontFamily: isRTL ? "var(--font-arabic)" : "var(--font-heading)",
+              fontSize: isRTL
+                ? "clamp(1.95rem, 4.6vw, 4.25rem)"
+                : "clamp(2.6rem, 4.9vw, 4.5rem)",
+              lineHeight: isRTL ? 1.35 : 0.95,
+              fontWeight: isRTL ? 700 : undefined,
+            }}
+          >
+            <span className="block text-offwhite/55">{t.hero.headline1}</span>
+            <span className="gold-shimmer block">{t.hero.headline2}</span>
+            <span className="block text-offwhite">{t.hero.headline3}</span>
+          </h1>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-32 pb-20">
-        {/* Tagline */}
-        <div
-          className="flex items-center gap-3 mb-8"
-          style={{ animation: 'fadeIn 0.6s ease 0.1s both' }}
-        >
-          <div className="h-px w-12 bg-gold" />
-          <span className="text-gold text-xs uppercase tracking-[0.25em]">{t.hero.tagline}</span>
+          <p
+            className={`hero-rise mb-9 max-w-[34rem] text-base text-offwhite/65 md:text-lg ${
+              isRTL ? "leading-9" : "leading-relaxed"
+            }`}
+            style={rise(0.3)}
+          >
+            {t.hero.subtext}
+          </p>
+
+          <div
+            className="hero-rise flex flex-wrap gap-4"
+            style={rise(0.4)}
+          >
+            <a
+              href="#contact"
+              className="group inline-flex items-center gap-2 bg-gold px-6 py-3 text-sm font-medium uppercase tracking-widest text-dark transition-colors hover:bg-gold-light rtl:tracking-normal"
+            >
+              {t.hero.cta}
+              <ArrowRight
+                size={16}
+                className={`transition-transform group-hover:translate-x-1 ${isRTL ? "rotate-180 group-hover:-translate-x-1" : ""}`}
+              />
+            </a>
+            <a
+              href="#services"
+              className="inline-flex items-center gap-2 border border-offwhite/25 px-6 py-3 text-sm uppercase tracking-widest text-offwhite/80 transition-colors hover:border-gold hover:text-gold rtl:tracking-normal"
+            >
+              {t.hero.ctaSecondary}
+            </a>
+          </div>
+
+          <div
+            className="hero-rise mt-14 flex gap-12 border-t border-dark-400 pt-6"
+            style={rise(0.5)}
+          >
+            {t.hero.stats.map((stat) => (
+              <div key={stat.label}>
+                <p
+                  className="text-gold"
+                  style={{
+                    fontFamily: isRTL
+                      ? "var(--font-arabic)"
+                      : "var(--font-heading)",
+                    fontSize: "2.5rem",
+                    lineHeight: 1.1,
+                  }}
+                >
+                  {stat.value}
+                </p>
+                <p className="mt-1 text-sm text-offwhite/55">{stat.label}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Main Heading */}
-        <h1
-          ref={headingRef}
-          className={`font-heading leading-none mb-8 ${isRTL ? '' : 'uppercase'}`}
-          style={{
-            fontFamily: isRTL ? 'var(--font-arabic)' : 'var(--font-heading)',
-            fontSize: 'clamp(3rem, 10vw, 8rem)',
-            lineHeight: isRTL ? '1.2' : '0.95',
-            fontWeight: isRTL ? '700' : undefined,
-          }}
-        >
-          <span className="text-offwhite/20 block">{t.hero.headline1}</span>
-          <span className="gold-shimmer block">{t.hero.headline2}</span>
-          <span className="text-offwhite block">{t.hero.headline3}</span>
-        </h1>
-
-        {/* Subtext */}
-        <p
-          className="text-offwhite/50 max-w-xl text-lg leading-relaxed mb-10"
-          style={{ animation: 'fadeIn 0.8s ease 0.5s both' }}
-        >
-          {t.hero.subtext}
-        </p>
-
-        {/* CTAs */}
-        <div
-          className="flex flex-wrap gap-4"
-          style={{ animation: 'fadeIn 0.8s ease 0.7s both' }}
-        >
-          <a
-            href="#contact"
-            className="inline-flex items-center gap-2 bg-gold text-dark text-sm uppercase tracking-widest px-6 py-3 hover:bg-gold-light transition-colors font-medium group"
-          >
-            {t.hero.cta}
-            <ArrowRight
-              size={16}
-              className={`transition-transform group-hover:translate-x-1 ${isRTL ? 'rotate-180' : ''}`}
-            />
-          </a>
-          <a
-            href="#services"
-            className="inline-flex items-center gap-2 border border-offwhite/20 text-offwhite/60 hover:border-gold hover:text-gold text-sm uppercase tracking-widest px-6 py-3 transition-colors"
-          >
-            {t.hero.ctaSecondary}
-          </a>
-        </div>
-
-        {/* Stats row */}
-        <div
-          className="flex gap-12 mt-20 pt-8 border-t border-dark-400"
-          style={{ animation: 'fadeIn 1s ease 0.9s both' }}
-        >
-          {[
-            { num: '3', label: isRTL ? 'مجالات تخصص' : 'Domains' },
-            { num: '∞', label: isRTL ? 'التزام بالجودة' : 'Commitment' },
-            { num: '24h', label: isRTL ? 'وقت الاستجابة' : 'Response Time' },
-          ].map((stat) => (
-            <div key={stat.label}>
-              <div
-                className="gold-shimmer text-4xl font-bold"
-                style={{ fontFamily: 'var(--font-heading)', fontSize: '2.5rem' }}
-              >
-                {stat.num}
-              </div>
-              <div className="text-offwhite/40 text-xs uppercase tracking-widest mt-1">
-                {stat.label}
-              </div>
+        {/* Visual column */}
+        <div className="pb-8 lg:col-span-5">
+          <div className="hero-rise relative" style={rise(0.25)}>
+            <div className="relative aspect-[4/3] overflow-hidden border border-dark-400 bg-dark-200 lg:aspect-[4/5]">
+              {imageFailed ? (
+                <TowerArt />
+              ) : (
+                <Image
+                  src={HERO_IMAGE}
+                  alt={t.hero.visual.label}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  className="object-cover saturate-[0.85] contrast-[1.05]"
+                  onError={() => setImageFailed(true)}
+                />
+              )}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-dark/70 via-transparent to-transparent" />
             </div>
-          ))}
-        </div>
-      </div>
 
-      {/* Scroll hint */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-30">
-        <span className="text-xs uppercase tracking-widest text-offwhite">Scroll</span>
-        <ChevronDown size={14} className="text-gold animate-bounce" />
+            {/* Corner marks */}
+            <span className="pointer-events-none absolute -start-2 -top-2 h-6 w-6 border-s-2 border-t-2 border-gold" />
+            <span className="pointer-events-none absolute -end-2 -top-2 h-6 w-6 border-e-2 border-t-2 border-gold" />
+            <span className="pointer-events-none absolute -bottom-2 -end-2 h-6 w-6 border-b-2 border-e-2 border-gold" />
+
+            {/* Caption plate */}
+            <div className="absolute -bottom-7 start-4 w-[calc(100%-2rem)] max-w-[19rem] border border-dark-400 border-t-2 border-t-gold bg-dark-200/95 p-5 backdrop-blur-sm lg:-start-6">
+              <p className="mb-1.5 text-sm font-medium text-gold">
+                {t.hero.visual.label}
+              </p>
+              <p className="text-sm leading-relaxed text-offwhite/70">
+                {t.hero.visual.caption}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
-  )
+  );
 }

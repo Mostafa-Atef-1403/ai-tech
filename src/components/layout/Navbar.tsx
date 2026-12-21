@@ -6,22 +6,41 @@ import { Menu, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 
 export default function Navbar() {
-  const { t, toggleLocale, isRTL } = useI18n();
+  const { t, toggleLocale } = useI18n();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const [active, setActive] = useState("#home");
 
   const navLinks = [
+    { label: t.nav.home, href: "#home" },
     { label: t.nav.services, href: "#services" },
     { label: t.nav.about, href: "#about" },
     { label: t.nav.whyUs, href: "#why-us" },
     { label: t.nav.contact, href: "#contact" },
   ];
+
+  useEffect(() => {
+    const ids = ["home", "services", "about", "why-us", "contact"];
+
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 40);
+
+      // The active link is the last section whose top has passed the header.
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4;
+      let current = "home";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 140) current = id;
+      }
+      setActive(`#${atBottom ? "contact" : current}`);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
     <header
@@ -32,8 +51,8 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-        {/* Logo */}
-        <a href="#" className="flex items-center gap-3 group">
+        {/* Logo: always goes home */}
+        <a href="#home" className="flex items-center gap-3 group">
           <div className="w-20 h-16 relative">
             <Image
               src="/favicon.jpg"
@@ -55,20 +74,31 @@ export default function Navbar() {
         </a>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-sm text-offwhite/60 hover:text-gold transition-colors tracking-wider uppercase"
-            >
-              {link.label}
-            </a>
-          ))}
+        <nav className="hidden lg:flex items-center gap-8">
+          {navLinks.map((link) => {
+            const isActive = active === link.href;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? "page" : undefined}
+                className={`relative py-1 text-sm tracking-wider uppercase transition-colors rtl:tracking-normal ${
+                  isActive ? "text-offwhite" : "text-offwhite/60 hover:text-gold"
+                }`}
+              >
+                {link.label}
+                <span
+                  className={`absolute inset-x-0 -bottom-0.5 h-0.5 bg-gold transition-transform duration-300 ${
+                    isActive ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
+              </a>
+            );
+          })}
         </nav>
 
         {/* Actions */}
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-4">
           <button
             onClick={toggleLocale}
             className="text-xs text-gold border border-gold/40 hover:border-gold px-3 py-1.5 tracking-widest uppercase transition-colors"
@@ -77,7 +107,7 @@ export default function Navbar() {
           </button>
           <a
             href="#contact"
-            className="text-xs bg-gold text-dark px-4 py-2 uppercase tracking-widest hover:bg-gold-light transition-colors font-medium"
+            className="text-xs bg-gold text-dark px-4 py-2 uppercase tracking-widest hover:bg-gold-light transition-colors font-medium rtl:tracking-normal"
           >
             {t.hero.cta}
           </a>
@@ -85,9 +115,10 @@ export default function Navbar() {
 
         {/* Mobile menu toggle */}
         <button
-          className="md:hidden text-offwhite"
+          className="lg:hidden text-offwhite"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle menu"
+          aria-expanded={menuOpen}
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -95,13 +126,17 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="md:hidden bg-dark-100 border-t border-dark-400 px-6 py-6 flex flex-col gap-5">
+        <div className="lg:hidden bg-dark-100 border-t border-dark-400 px-6 py-6 flex flex-col gap-5">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
               onClick={() => setMenuOpen(false)}
-              className="text-sm text-offwhite/70 hover:text-gold uppercase tracking-widest transition-colors"
+              className={`text-sm uppercase tracking-widest transition-colors rtl:tracking-normal ${
+                active === link.href
+                  ? "text-gold"
+                  : "text-offwhite/70 hover:text-gold"
+              }`}
             >
               {link.label}
             </a>
@@ -116,7 +151,7 @@ export default function Navbar() {
             <a
               href="#contact"
               onClick={() => setMenuOpen(false)}
-              className="text-xs bg-gold text-dark px-4 py-2 uppercase tracking-widest font-medium"
+              className="text-xs bg-gold text-dark px-4 py-2 uppercase tracking-widest font-medium rtl:tracking-normal"
             >
               {t.hero.cta}
             </a>

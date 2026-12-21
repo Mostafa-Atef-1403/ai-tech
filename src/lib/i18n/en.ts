@@ -1,5 +1,6 @@
 const en = {
   nav: {
+    home: "Home",
     services: "Services",
     about: "About",
     whyUs: "Why Us",
@@ -12,9 +13,17 @@ const en = {
     headline2: "Infrastructure",
     headline3: "That Powers Everything",
     subtext:
-      "From electrical systems to mobile towers, we supply, install, and maintain the infrastructure behind the scenes.",
+      "Ai Tech supplies industrial equipment, maintains electrical systems and mobile towers, and delivers low voltage, IT and web solutions for businesses and facilities.",
     cta: "Request a Quote",
     ctaSecondary: "Our Services",
+    visual: {
+      label: "Mobile tower maintenance",
+      caption: "Structural inspection, antenna servicing and safety audits.",
+    },
+    stats: [
+      { value: "6", label: "Service domains" },
+      { value: "2", label: "Languages, Arabic and English" },
+    ],
   },
   services: {
     sectionLabel: "What We Do",
