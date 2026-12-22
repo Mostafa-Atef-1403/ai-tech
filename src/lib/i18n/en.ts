@@ -17,8 +17,8 @@ const en = {
     cta: "Request a Quote",
     ctaSecondary: "Our Services",
     visual: {
-      label: "Mobile tower maintenance",
-      caption: "Structural inspection, antenna servicing and safety audits.",
+      label: "Supply, maintenance and systems",
+      caption: "Electrical, telecom, low voltage, IT and web, handled by one company.",
     },
     stats: [
       { value: "6", label: "Service domains" },
@@ -177,6 +177,14 @@ const en = {
       "We are not generalists. Every service we offer is backed by a dedicated team of specialists who understand the weight of what they work on. When a tower goes down or a system fails, we are the call that fixes it.",
     body3:
       "This company is built to grow, and to bring the infrastructure standard of tomorrow, today.",
+    mission: {
+      title: "Our Mission",
+      text: "To supply, maintain and connect the equipment and systems businesses depend on, with dependable work, clear pricing and honest communication.",
+    },
+    vision: {
+      title: "Our Vision",
+      text: "To be the trusted technical partner for industrial, telecom and commercial facilities in Egypt and the region, with supply, maintenance and systems under one roof.",
+    },
     values: [
       { label: "Reliability", desc: "We show up. We deliver. No excuses." },
       { label: "Precision", desc: "Every detail matters in infrastructure." },

@@ -90,6 +90,30 @@ export default function About() {
             ))}
           </div>
         </div>
+
+        {/* Mission and vision */}
+        <div className="mt-20 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-16">
+          {[t.about.mission, t.about.vision].map((item) => (
+            <div key={item.title}>
+              <div className="border-s-2 border-gold ps-6">
+                <h3
+                  className="mb-3 text-offwhite"
+                  style={{
+                    fontFamily: isRTL ? "var(--font-arabic)" : "var(--font-heading)",
+                    fontSize: "1.6rem",
+                    letterSpacing: isRTL ? 0 : "0.05em",
+                    fontWeight: isRTL ? 700 : undefined,
+                  }}
+                >
+                  {item.title}
+                </h3>
+                <p className={`max-w-md text-offwhite/60 ${isRTL ? "leading-9" : "leading-relaxed"}`}>
+                  {item.text}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

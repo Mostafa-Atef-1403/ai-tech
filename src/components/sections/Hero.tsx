@@ -5,13 +5,14 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 
-// Put the hero photo at public/images/hero.jpg (about 1600px wide, under 300KB).
-// Until that file exists, the line-art tower below is shown instead.
-const HERO_IMAGE = "/images/hero.jpg";
+// Slides live in /public. Every slide is cropped to the same frame
+// (object-cover), so photos with different ratios all fit.
+const HERO_IMAGES = ["/hero1.jpg", "/hero2.jpg", "/hero3.jpg"];
 
 const rise = (delay: number) => ({ animationDelay: `${delay}s` });
 
 // Line-art lattice tower, drawn from a few levels so the bracing stays consistent.
+// Shown in place of any slide whose photo fails to load.
 function TowerArt() {
   const levels = [24, 80, 136, 192, 248, 292];
   const half = (y: number) => (62 * (y - 24)) / 268;
@@ -62,7 +63,11 @@ function TowerArt() {
 
 export default function Hero() {
   const { t, isRTL } = useI18n();
-  const [imageFailed, setImageFailed] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [failed, setFailed] = useState<Record<number, boolean>>({});
+
+  const count = HERO_IMAGES.length;
 
   return (
     <section id="home" className="relative overflow-hidden noise-overlay">
@@ -163,24 +168,80 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Visual column */}
+        {/* Visual column: three photos, one frame, 10 seconds each */}
         <div className="pb-8 lg:col-span-5">
           <div className="hero-rise relative" style={rise(0.25)}>
-            <div className="relative aspect-[4/3] overflow-hidden border border-dark-400 bg-dark-200 lg:aspect-[4/5]">
-              {imageFailed ? (
-                <TowerArt />
-              ) : (
-                <Image
-                  src={HERO_IMAGE}
-                  alt={t.hero.visual.label}
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 40vw, 100vw"
-                  className="object-cover saturate-[0.85] contrast-[1.05]"
-                  onError={() => setImageFailed(true)}
-                />
-              )}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-dark/70 via-transparent to-transparent" />
+            <div
+              className="relative aspect-[4/3] overflow-hidden border border-dark-400 bg-dark-200 lg:aspect-square"
+              onMouseEnter={() => setPaused(true)}
+              onMouseLeave={() => setPaused(false)}
+              onFocusCapture={() => setPaused(true)}
+              onBlurCapture={() => setPaused(false)}
+            >
+              {HERO_IMAGES.map((src, i) => (
+                <div
+                  key={src}
+                  aria-hidden={i !== current}
+                  className={`absolute inset-0 ${
+                    i === current
+                      ? "z-10 opacity-100 transition-opacity duration-1000 motion-reduce:transition-none"
+                      : "z-0 opacity-0 transition-opacity delay-1000 duration-0"
+                  }`}
+                >
+                  {failed[i] ? (
+                    <TowerArt />
+                  ) : (
+                    <Image
+                      src={src}
+                      alt=""
+                      fill
+                      priority={i === 0}
+                      sizes="(min-width: 1024px) 40vw, 100vw"
+                      className="object-cover saturate-[0.85] contrast-[1.05]"
+                      onError={() =>
+                        setFailed((f) => ({ ...f, [i]: true }))
+                      }
+                    />
+                  )}
+                </div>
+              ))}
+
+              <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-dark/55 via-transparent to-dark/65" />
+
+              {/* Progress bars: the active one fills in 10s, then the next slide shows */}
+              <div className="absolute inset-x-3 top-1 z-20 flex gap-2">
+                {HERO_IMAGES.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setCurrent(i)}
+                    aria-label={`${isRTL ? "الصورة" : "Slide"} ${i + 1}`}
+                    aria-current={i === current}
+                    className="flex-1 py-3"
+                  >
+                    <span className="block h-[3px] overflow-hidden bg-offwhite/25">
+                      <span
+                        key={i === current ? `on-${current}` : `off-${i}`}
+                        onAnimationEnd={() => {
+                          if (i === current) setCurrent((c) => (c + 1) % count);
+                        }}
+                        className={`block h-full origin-left bg-gold rtl:origin-right ${
+                          i < current
+                            ? "scale-x-100"
+                            : i === current
+                              ? "hero-progress"
+                              : "scale-x-0"
+                        }`}
+                        style={
+                          i === current && paused
+                            ? { animationPlayState: "paused" }
+                            : undefined
+                        }
+                      />
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Corner marks */}
@@ -189,7 +250,7 @@ export default function Hero() {
             <span className="pointer-events-none absolute -bottom-2 -end-2 h-6 w-6 border-b-2 border-e-2 border-gold" />
 
             {/* Caption plate */}
-            <div className="absolute -bottom-7 start-4 w-[calc(100%-2rem)] max-w-[19rem] border border-dark-400 border-t-2 border-t-gold bg-dark-200/95 p-5 backdrop-blur-sm lg:-start-6">
+            <div className="absolute -bottom-7 start-4 z-20 w-[calc(100%-2rem)] max-w-[19rem] border border-dark-400 border-t-2 border-t-gold bg-dark-200/95 p-5 backdrop-blur-sm lg:-start-6">
               <p className="mb-1.5 text-sm font-medium text-gold">
                 {t.hero.visual.label}
               </p>

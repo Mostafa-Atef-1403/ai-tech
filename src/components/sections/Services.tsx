@@ -14,6 +14,15 @@ const icons = [
   <Globe size={28} strokeWidth={1.5} key="globe" />,
 ]
 
+const images = [
+  '/supplying-feature.jpg',
+  '/elctro-feature.jpg',
+  '/tower-feature.jpg',
+  '/voltage-feature.jpg',
+  '/IT-feature.jpg',
+  '/web-feature.jpg',
+]
+
 export default function Services() {
   const { t, isRTL } = useI18n()
 
@@ -41,7 +50,7 @@ export default function Services() {
             >
               {t.services.headline}
             </h2>
-            <p className="text-offwhite/40 text-sm max-w-xs leading-relaxed md:text-right">
+            <p className="text-offwhite/40 text-sm max-w-xs leading-relaxed md:text-end">
               {t.services.subtext}
             </p>
           </div>
@@ -58,6 +67,7 @@ export default function Services() {
                 details={item.details}
                 extendedDetails={item.extendedDetails}
                 icon={icons[i]}
+                image={images[i]}
               />
             </div>
           ))}
@@ -74,6 +84,7 @@ export default function Services() {
                 details={item.details}
                 extendedDetails={item.extendedDetails}
                 icon={icons[i + 3]}
+                image={images[i + 3]}
               />
             </div>
           ))}
